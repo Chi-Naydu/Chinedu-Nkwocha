@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nkwocha Chinedu — Product Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #060a10;
+    --bg2: #0b1018;
+    --bg3: #0f1520;
+    --surface: #131b28;
+    --surface2: #192234;
+    --border: rgba(99,179,237,0.11);
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #4e6580;
+    --glow: rgba(56,189,248,0.13);
+    --glow2: rgba(129,140,248,0.11);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Cursor ── */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent); border-radius: 50%;
+    position: fixed; top:0; left:0;
+    pointer-events: none; z-index: 9999;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 38px; height: 38px;
+    border: 1.5px solid rgba(56,189,248,0.45); border-radius: 50%;
+    position: fixed; top:0; left:0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.38s cubic-bezier(.23,1,.32,1), width .3s, height .3s, border-color .3s;
+  }
+  .cursor-ring.hover { width: 58px; height: 58px; border-color: var(--accent2); }
+
+  /* ── Noise ── */
+  body::before {
+    content:''; position: fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025; pointer-events: none; z-index: 1000;
+  }
+
+  /* ── Grid bg ── */
+  body::after {
+    content:''; position: fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Mesh blobs ── */
+  .mesh { position: fixed; inset:0; pointer-events: none; overflow:hidden; z-index:0; }
+  .blob { position: absolute; border-radius:50%; filter:blur(110px); opacity:0.16; animation: drift 22s ease-in-out infinite alternate; }
+  .blob1 { width:640px;height:640px;background:#0ea5e9;top:-220px;left:-160px;animation-duration:24s; }
+  .blob2 { width:520px;height:520px;background:#6366f1;bottom:5%;right:-80px;animation-duration:30s;animation-delay:-10s; }
+  .blob3 { width:380px;height:380px;background:#10b981;top:42%;left:28%;animation-duration:19s;animation-delay:-5s;opacity:.09; }
+
+  @keyframes drift {
+    0%   { transform:translate(0,0) scale(1); }
+    50%  { transform:translate(50px,-35px) scale(1.06); }
+    100% { transform:translate(-25px,45px) scale(0.96); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position:fixed;top:0;left:0;right:0;z-index:500;
+    padding:20px 56px;
+    display:flex;justify-content:space-between;align-items:center;
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    background:rgba(6,10,16,0.55);
+    border-bottom:1px solid var(--border);
+    transition:padding .4s;
+  }
+  nav.scrolled { padding:13px 56px; }
+
+  /* Eagle logo */
+  .nav-logo { display:flex;align-items:center;gap:11px;text-decoration:none; }
+  .eagle-wrap {
+    width:42px;height:42px;
+    background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 100%);
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 18px rgba(56,189,248,0.35);
+    flex-shrink:0;transition:box-shadow .3s,transform .3s;
+  }
+  .nav-logo:hover .eagle-wrap { box-shadow:0 0 34px rgba(56,189,248,0.58);transform:scale(1.05); }
+  .logo-text {
+    font-family:'Syne',sans-serif;font-weight:800;
+    font-size:1.08rem;letter-spacing:-.02em;color:var(--text);line-height:1.1;
+  }
+  .logo-text span { display:block;font-size:.62rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-top:1px; }
+
+  .nav-links { display:flex;gap:34px;list-style:none; }
+  .nav-links a {
+    color:var(--text2);text-decoration:none;
+    font-size:.82rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+    position:relative;transition:color .25s;
+  }
+  .nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;width:0;height:1.5px;background:var(--accent);transition:width .3s ease; }
+  .nav-links a:hover { color:var(--accent); }
+  .nav-links a:hover::after { width:100%; }
+  .nav-cta {
+    background:transparent;border:1.5px solid var(--accent);
+    color:var(--accent);padding:8px 22px;border-radius:7px;
+    font-size:.82rem;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;text-decoration:none;transition:all .25s;
+  }
+  .nav-cta:hover { background:var(--accent);color:var(--bg); }
+
+  main { position:relative;z-index:1; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height:100vh;display:flex;align-items:center;
+    padding:140px 56px 90px;position:relative;
+  }
+  .hero-inner { max-width:860px; }
+
+  .hero-badge {
+    display:inline-flex;align-items:center;gap:9px;
+    background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);
+    border-radius:100px;padding:7px 18px;
+    font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);
+    margin-bottom:34px;opacity:0;animation:fadeUp .8s .2s forwards;
+  }
+  .badge-dot { width:7px;height:7px;background:var(--accent3);border-radius:50%;animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.65)} }
+
+  .hero-name {
+    font-family:'Syne',sans-serif;font-weight:800;
+    font-size:clamp(3.2rem,7.5vw,6.4rem);
+    line-height:.98;letter-spacing:-.035em;margin-bottom:18px;
+    opacity:0;animation:fadeUp .9s .35s forwards;
+  }
+  .hero-name .hi { color:var(--text3);font-size:.34em;letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:10px; }
+  .hero-name .line2 {
+    background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+
+  .hero-title {
+    font-size:clamp(.95rem,1.8vw,1.2rem);color:var(--text2);font-weight:300;margin-bottom:26px;
+    opacity:0;animation:fadeUp .9s .5s forwards;
+  }
+  .hero-title strong { color:var(--accent2);font-weight:600; }
+
+  .hero-desc {
+    font-size:1.04rem;color:var(--text2);max-width:560px;line-height:1.85;margin-bottom:50px;
+    opacity:0;animation:fadeUp .9s .65s forwards;
+  }
+
+  .hero-actions {
+    display:flex;gap:14px;flex-wrap:wrap;
+    opacity:0;animation:fadeUp .9s .8s forwards;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg,var(--accent),#0284c7);color:#fff;
+    padding:14px 36px;border-radius:9px;font-weight:700;font-size:.88rem;
+    letter-spacing:.06em;text-transform:uppercase;text-decoration:none;
+    transition:all .28s;box-shadow:0 0 28px rgba(56,189,248,.28);
+  }
+  .btn-primary:hover { transform:translateY(-3px);box-shadow:0 0 50px rgba(56,189,248,.46); }
+  .btn-outline {
+    background:transparent;border:1.5px solid var(--border);color:var(--text2);
+    padding:14px 36px;border-radius:9px;font-weight:500;font-size:.88rem;
+    letter-spacing:.04em;text-decoration:none;transition:all .25s;
+  }
+  .btn-outline:hover { border-color:var(--accent);color:var(--accent); }
+
+  .hero-right {
+    position:absolute;right:56px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:18px;align-items:flex-end;
+    opacity:0;animation:fadeUp 1s 1s forwards;
+  }
+  .stat-card {
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;padding:22px 28px;text-align:center;min-width:155px;
+    backdrop-filter:blur(10px);transition:transform .3s,border-color .3s;
+  }
+  .stat-card:hover { transform:translateX(-6px);border-color:rgba(56,189,248,.3); }
+  .stat-num {
+    font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;line-height:1;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .stat-label { font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:6px; }
+
+  .scroll-hint {
+    position:absolute;bottom:32px;left:56px;
+    display:flex;align-items:center;gap:12px;
+    color:var(--text3);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    opacity:0;animation:fadeUp 1s 1.3s forwards;
+  }
+  .scroll-hint::before { content:'';width:44px;height:1px;background:var(--text3);display:block; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(32px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── SECTIONS ── */
+  section { padding:100px 56px;position:relative; }
+
+  .section-tag {
+    display:inline-flex;align-items:center;gap:12px;
+    font-size:.72rem;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:18px;
+  }
+  .section-tag::before { content:'';width:30px;height:1.5px;background:var(--accent); }
+  .section-title {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(2rem,4vw,3rem);
+    font-weight:800;letter-spacing:-.025em;line-height:1.08;margin-bottom:14px;
+  }
+  .section-sub { color:var(--text2);font-size:1.02rem;max-width:500px;margin-bottom:56px; }
+
+  /* ── COMPETENCIES ── */
+  #competencies { background:var(--bg2); }
+  .comp-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px; }
+  .comp-card {
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:18px;padding:28px;
+    position:relative;overflow:hidden;
+    transition:all .38s cubic-bezier(.23,1,.32,1);cursor:default;
+  }
+  .comp-card::before {
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,var(--glow),transparent);
+    opacity:0;transition:opacity .35s;
+  }
+  .comp-card:hover { transform:translateY(-7px);border-color:rgba(56,189,248,.28);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 28px var(--glow); }
+  .comp-card:hover::before { opacity:1; }
+  .comp-icon {
+    width:46px;height:46px;border-radius:12px;
+    background:rgba(56,189,248,.09);border:1px solid rgba(56,189,248,.15);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;font-size:1.35rem;
+  }
+  .comp-card h3 { font-family:'Syne',sans-serif;font-size:.98rem;font-weight:700;margin-bottom:8px; }
+  .comp-card p { font-size:.86rem;color:var(--text2);line-height:1.65; }
+
+  .skill-bars { max-width:580px;margin-top:60px; }
+  .sb-label { font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:24px; }
+  .skill-row { margin-bottom:18px; }
+  .skill-info { display:flex;justify-content:space-between;margin-bottom:7px;font-size:.86rem; }
+  .skill-name { color:var(--text);font-weight:500; }
+  .skill-pct { color:var(--accent);font-weight:600; }
+  .skill-track { height:5px;background:var(--surface2);border-radius:100px;overflow:hidden; }
+  .skill-fill { height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width 1.3s cubic-bezier(.23,1,.32,1); }
+
+  /* ── EXPERIENCE ── */
+  #experience { background:var(--bg); }
+  .exp-timeline { position:relative;padding-left:32px; }
+  .exp-timeline::before {
+    content:'';position:absolute;left:0;top:10px;bottom:10px;width:1.5px;
+    background:linear-gradient(to bottom,var(--accent),var(--accent2),rgba(52,211,153,.3),transparent);
+  }
+  .exp-item {
+    position:relative;margin-bottom:64px;
+    opacity:0;transform:translateX(-22px);
+    transition:all .65s cubic-bezier(.23,1,.32,1);
+  }
+  .exp-item.visible { opacity:1;transform:translateX(0); }
+  .exp-dot {
+    position:absolute;left:-39px;top:7px;
+    width:14px;height:14px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--bg);
+    box-shadow:0 0 14px rgba(56,189,248,.55);
+  }
+  .exp-meta { display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap; }
+  .exp-period {
+    background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);
+    color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.09em;padding:4px 13px;border-radius:100px;
+  }
+  .exp-type {
+    background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);
+    color:var(--accent2);font-size:.7rem;font-weight:700;letter-spacing:.09em;padding:4px 10px;border-radius:100px;
+  }
+  .exp-role { font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:3px; }
+  .exp-company-wrap { display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap; }
+  .exp-company { color:var(--accent);font-weight:600;font-size:.92rem; }
+  .exp-link {
+    display:inline-flex;align-items:center;gap:5px;
+    color:var(--text3);font-size:.74rem;text-decoration:none;
+    border:1px solid var(--border);border-radius:6px;padding:3px 10px;
+    transition:all .22s;
+  }
+  .exp-link:hover { color:var(--accent);border-color:rgba(56,189,248,.3); }
+  .exp-link svg { width:11px;height:11px; }
+  .exp-desc { color:var(--text2);font-size:.93rem;margin-bottom:18px; }
+  .achievements { list-style:none; }
+  .achievements li {
+    display:flex;gap:12px;font-size:.88rem;color:var(--text2);margin-bottom:9px;
+    padding:12px 16px;background:var(--surface);border-radius:11px;
+    border:1px solid var(--border);transition:all .24s;
+  }
+  .achievements li:hover { border-color:rgba(56,189,248,.22);color:var(--text);background:var(--surface2); }
+  .ach-icon { flex-shrink:0;margin-top:2px;font-size:.8rem; }
+
+  /* ── METRICS ── */
+  #metrics { background:var(--bg3);text-align:center; }
+  .metrics-grid {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:2px;max-width:920px;margin:0 auto;
+    background:var(--border);border-radius:22px;overflow:hidden;
+  }
+  .metric-cell { background:var(--surface);padding:48px 28px;text-align:center;transition:background .3s;cursor:default; }
+  .metric-cell:hover { background:var(--surface2); }
+  .metric-val {
+    font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;line-height:1;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    display:block;margin-bottom:10px;
+  }
+  .metric-label { font-size:.78rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em; }
+
+  /* ── TOOLS ── */
+  #tools { background:var(--bg2); }
+  .tools-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:14px; }
+  .tool-pill {
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:13px;padding:18px 16px;text-align:center;
+    font-size:.88rem;font-weight:500;color:var(--text2);
+    transition:all .26s;cursor:default;
+  }
+  .tool-pill:hover { border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,.05);transform:translateY(-4px); }
+  .tool-pill span { display:block;font-size:1.5rem;margin-bottom:9px; }
+
+  /* ── EDUCATION ── */
+  #education { background:var(--bg); }
+  .edu-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px; }
+  .edu-card {
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:20px;padding:36px;position:relative;overflow:hidden;transition:all .35s;
+  }
+  .edu-card::after {
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transform:scaleX(0);transform-origin:left;transition:transform .42s;
+  }
+  .edu-card:hover { transform:translateY(-7px);border-color:rgba(99,179,237,.2); }
+  .edu-card:hover::after { transform:scaleX(1); }
+  .edu-badge { font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:16px; }
+  .edu-degree { font-family:'Syne',sans-serif;font-size:1.08rem;font-weight:700;margin-bottom:8px; }
+  .edu-school { color:var(--accent);font-size:.88rem;margin-bottom:4px; }
+  .edu-year { color:var(--text3);font-size:.8rem; }
+
+  /* ── ARTICLES ── */
+  #articles { background:var(--bg3); }
+  .articles-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px; }
+  .article-card {
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:20px;padding:32px;text-decoration:none;display:block;
+    transition:all .35s;position:relative;overflow:hidden;
+  }
+  .article-card::before {
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,var(--glow2),transparent);
+    opacity:0;transition:opacity .35s;
+  }
+  .article-card:hover { transform:translateY(-7px);border-color:rgba(129,140,248,.3); }
+  .article-card:hover::before { opacity:1; }
+  .article-platform { font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:14px; }
+  .article-title { font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.3; }
+  .article-arrow { color:var(--accent2);font-size:1.3rem;margin-top:22px;display:block;transition:transform .25s; }
+  .article-card:hover .article-arrow { transform:translate(5px,-5px); }
+
+  /* ── CONTACT ── */
+  #contact { background:var(--bg2);text-align:center; }
+  .contact-inner { max-width:620px;margin:0 auto; }
+  .contact-email {
+    display:inline-block;font-family:'Syne',sans-serif;
+    font-size:clamp(1.3rem,2.8vw,1.9rem);font-weight:700;
+    color:var(--accent);text-decoration:none;
+    border-bottom:2px solid rgba(56,189,248,.3);padding-bottom:4px;
+    transition:border-color .25s;margin-bottom:30px;
+  }
+  .contact-email:hover { border-color:var(--accent); }
+  .contact-meta { display:flex;justify-content:center;gap:30px;flex-wrap:wrap;margin-top:36px; }
+  .contact-item { display:flex;align-items:center;gap:8px;color:var(--text2);font-size:.88rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    background:var(--bg);border-top:1px solid var(--border);
+    padding:28px 56px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:var(--text3);font-size:.8rem;
+  }
+  footer a { color:var(--accent);text-decoration:none; }
+  .footer-logo { display:flex;align-items:center;gap:9px; }
+  .footer-eagle {
+    width:28px;height:28px;
+    background:linear-gradient(135deg,#0ea5e9,#6366f1);
+    border-radius:7px;display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ── REVEAL ── */
+  .reveal { opacity:0;transform:translateY(38px);transition:opacity .7s ease,transform .7s ease; }
+  .reveal.visible { opacity:1;transform:none; }
+
+  @media (max-width:900px) { .hero-right { display:none; } }
+  @media (max-width:768px) {
+    nav { padding:15px 22px; } nav.scrolled { padding:11px 22px; }
+    .nav-links { display:none; }
+    section { padding:68px 22px; }
+    #hero { padding:118px 22px 60px; }
+    footer { flex-direction:column;gap:14px;padding:22px;text-align:center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="mesh" aria-hidden="true">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">
+    <div class="eagle-wrap">
+      <!-- Eagle Eye Logo -->
+      <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Wings -->
+        <path d="M6 52 C12 34,22 24,34 36" stroke="white" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+        <path d="M6 52 C16 40,26 36,34 42" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <path d="M94 52 C88 34,78 24,66 36" stroke="white" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+        <path d="M94 52 C84 40,74 36,66 42" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <!-- Eye outline -->
+        <ellipse cx="50" cy="50" rx="32" ry="20" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+        <!-- Iris -->
+        <circle cx="50" cy="50" r="13" fill="white" opacity="0.96"/>
+        <!-- Pupil -->
+        <circle cx="50" cy="50" r="6.5" fill="#0d1a2e"/>
+        <!-- Catchlight -->
+        <circle cx="45.5" cy="46" r="2.8" fill="white" opacity="0.8"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      Nkwocha Chinedu
+      <span>Product Manager</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#competencies">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#metrics">Impact</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#articles">Writing</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Let's Talk</a>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Open to PM opportunities
+    </div>
+    <h1 class="hero-name">
+      <span class="hi">Hello, I'm</span>
+      Nkwocha<br><span class="line2">Chinedu.</span>
+    </h1>
+    <p class="hero-title">
+      <strong>Product Manager</strong> &nbsp;·&nbsp; SaaS &nbsp;·&nbsp; AI &nbsp;·&nbsp; EdTech &nbsp;·&nbsp; Marketplace
+    </p>
+    <p class="hero-desc">
+      Results-driven PM with a proven track record of shipping digital products that users love and businesses rely on. I turn complex problems into elegant, scalable solutions — from zero to launch and beyond.
+    </p>
+    <div class="hero-actions">
+      <a href="#experience" class="btn-primary">View My Work</a>
+      <a href="#contact" class="btn-outline">Get In Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="stat-card">
+      <div class="stat-num">300+</div>
+      <div class="stat-label">Users Onboarded</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Products Shipped</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">40%</div>
+      <div class="stat-label">AI Accuracy Lift</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">Scroll to explore</div>
+</section>
+
+<!-- ══ COMPETENCIES ══ -->
+<section id="competencies">
+  <div class="section-tag reveal">Expertise</div>
+  <h2 class="section-title reveal">Core Competencies</h2>
+  <p class="section-sub reveal">The product skills I bring to every table — from strategy to hands-on execution.</p>
+  <div class="comp-grid">
+    <div class="comp-card reveal"><div class="comp-icon">🎯</div><h3>Product Strategy & Vision</h3><p>Defining north stars, shaping long-term vision, and aligning cross-functional teams around business outcomes.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">🔍</div><h3>Discovery & User Research</h3><p>Deep user interviews, surveys, and problem validation that uncover real needs behind stated wants.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">🗺️</div><h3>Roadmapping & Prioritization</h3><p>Building impact-driven roadmaps and making tough prioritization calls with data-backed frameworks.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">🤝</div><h3>Stakeholder Management</h3><p>Building trust with executives, engineers, designers, and business partners — keeping everyone moving forward.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">🚀</div><h3>MVP Development</h3><p>Rapidly shipping MVPs that validate key assumptions and prove value without wasting engineering cycles.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">📣</div><h3>Go-to-Market Strategy</h3><p>Crafting and executing launches — from positioning to acquisition funnels and strategic partnerships.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">🧭</div><h3>Cross-functional Leadership</h3><p>Leading engineering, design, marketing, and ops toward a unified product vision — without formal authority.</p></div>
+    <div class="comp-card reveal"><div class="comp-icon">📋</div><h3>PRDs & Documentation</h3><p>Writing crisp, actionable product specs that keep teams aligned and shipping with confidence.</p></div>
+  </div>
+
+  <div class="skill-bars reveal">
+    <div class="sb-label">Proficiency Levels</div>
+    <div class="skill-row">
+      <div class="skill-info"><span class="skill-name">Product Strategy</span><span class="skill-pct">95%</span></div>
+      <div class="skill-track"><div class="skill-fill" data-width="95"></div></div>
+    </div>
+    <div class="skill-row">
+      <div class="skill-info"><span class="skill-name">MVP Development & Validation</span><span class="skill-pct">90%</span></div>
+      <div class="skill-track"><div class="skill-fill" data-width="90"></div></div>
+    </div>
+    <div class="skill-row">
+      <div class="skill-info"><span class="skill-name">Agile / Sprint Planning</span><span class="skill-pct">88%</span></div>
+      <div class="skill-track"><div class="skill-fill" data-width="88"></div></div>
+    </div>
+    <div class="skill-row">
+      <div class="skill-info"><span class="skill-name">User Research & Discovery</span><span class="skill-pct">85%</span></div>
+      <div class="skill-track"><div class="skill-fill" data-width="85"></div></div>
+    </div>
+    <div class="skill-row">
+      <div class="skill-info"><span class="skill-name">Go-to-Market Execution</span><span class="skill-pct">82%</span></div>
+      <div class="skill-track"><div class="skill-fill" data-width="82"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EXPERIENCE ══ -->
+<section id="experience">
+  <div class="section-tag reveal">Career</div>
+  <h2 class="section-title reveal">Professional Experience</h2>
+  <p class="section-sub reveal">Building products that move metrics and delight users — across AI, EdTech, and E-commerce.</p>
+
+  <div class="exp-timeline">
+
+    <!-- JacinthForge -->
+    <div class="exp-item">
+      <div class="exp-dot"></div>
+      <div class="exp-meta">
+        <span class="exp-period">2025 – Present</span>
+        <span class="exp-type">EdTech</span>
+      </div>
+      <div class="exp-role">Product Lead</div>
+      <div class="exp-company-wrap">
+        <span class="exp-company">JacinthForge Tech Academy</span>
+        <a href="https://www.jacinthforge.com" target="_blank" rel="noopener" class="exp-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          jacinthforge.com
+        </a>
+      </div>
+      <div class="exp-desc">Led development of JacinthForge — Nigeria's first online platform for craftsmanship and vocational learning, digitizing hands-on education at scale.</div>
+      <ul class="achievements">
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Conceptualized and launched Nigeria's first online craftsmanship learning platform from zero to MVP.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Defined and executed the product roadmap covering live classes, certification systems, and course management.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Secured institutional and industry partnerships within the first 3 months post-launch.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Reduced MVP delivery timelines by <strong>25%</strong> while maintaining full product quality standards.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Analytics-driven usability improvements boosted course completion rates by <strong>35%</strong>.</li>
+      </ul>
+    </div>
+
+    <!-- Naiya.ng -->
+    <div class="exp-item">
+      <div class="exp-dot" style="background:var(--accent2);box-shadow:0 0 14px rgba(129,140,248,.55)"></div>
+      <div class="exp-meta">
+        <span class="exp-period" style="color:var(--accent2);border-color:rgba(129,140,248,.2);background:rgba(129,140,248,.07)">2024 – Present</span>
+        <span class="exp-type">E-commerce</span>
+      </div>
+      <div class="exp-role">Product Manager</div>
+      <div class="exp-company-wrap">
+        <span class="exp-company" style="color:var(--accent2)">Softcode Innovations — Naiya.ng</span>
+        <a href="https://www.naiya.ng" target="_blank" rel="noopener" class="exp-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          naiya.ng
+        </a>
+      </div>
+      <div class="exp-desc">Built and scaled Naiya.ng, an e-commerce marketplace focused on improving merchant visibility and delivering a seamless shopping experience across Nigeria.</div>
+      <ul class="achievements">
+        <li><span class="ach-icon" style="color:var(--accent2)">▲</span>Contributed to onboarding <strong>300+ active users and vendors</strong> during the initial launch phase.</li>
+        <li><span class="ach-icon" style="color:var(--accent2)">▲</span>Improved user onboarding workflows with engineering and design, cutting friction by <strong>35%</strong>.</li>
+        <li><span class="ach-icon" style="color:var(--accent2)">▲</span>Data-driven engagement strategies improved early-stage user retention by <strong>25%</strong>.</li>
+        <li><span class="ach-icon" style="color:var(--accent2)">▲</span>Developed partnership and GTM initiatives that accelerated platform adoption and merchant acquisition.</li>
+      </ul>
+    </div>
+
+    <!-- AI Call Agent -->
+    <div class="exp-item">
+      <div class="exp-dot" style="background:var(--accent3);box-shadow:0 0 14px rgba(52,211,153,.55)"></div>
+      <div class="exp-meta">
+        <span class="exp-period" style="color:var(--accent3);border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.07)">2024 – 2025</span>
+        <span class="exp-type">AI / Voice Tech</span>
+      </div>
+      <div class="exp-role">Product Manager</div>
+      <div class="exp-company-wrap">
+        <span class="exp-company" style="color:var(--accent3)">Outbound AI Call Agent</span>
+      </div>
+      <div class="exp-desc">Managed development of an AI-powered outbound calling platform automating customer engagement workflows with voice AI and intelligent speech processing.</div>
+      <ul class="achievements">
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Led MVP delivery featuring speech-to-text transcription and intelligent AI voice interactions.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Managed core feature delivery: authentication, AI calls, campaign management, and playback analytics.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Improved voice interaction accuracy by <strong>40%</strong> during beta testing through deep UX/engineering collaboration.</li>
+        <li><span class="ach-icon" style="color:var(--accent3)">▲</span>Reduced testing and iteration cycles by <strong>30%</strong> via structured sprint planning and agile practices.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ METRICS ══ -->
+<section id="metrics">
+  <div class="section-tag reveal" style="justify-content:center">Impact</div>
+  <h2 class="section-title reveal">Results That Speak</h2>
+  <p class="section-sub reveal" style="margin:0 auto 56px">Numbers behind the decisions — because great products move the needle.</p>
+  <div class="metrics-grid reveal">
+    <div class="metric-cell">
+      <span class="metric-val">300+</span>
+      <span class="metric-label">Users Onboarded</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-val">35%</span>
+      <span class="metric-label">Onboarding Friction Reduced</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-val">40%</span>
+      <span class="metric-label">Voice AI Accuracy Boost</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-val">25%</span>
+      <span class="metric-label">Faster MVP Delivery</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-val">30%</span>
+      <span class="metric-label">Fewer Iteration Cycles</span>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-val">35%</span>
+      <span class="metric-label">Course Completion Lift</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TOOLS ══ -->
+<section id="tools">
+  <div class="section-tag reveal">Stack</div>
+  <h2 class="section-title reveal">Tools & Technologies</h2>
+  <p class="section-sub reveal">The product toolkit I use to move fast and build right.</p>
+  <div class="tools-grid">
+    <div class="tool-pill reveal"><span>📋</span>Jira</div>
+    <div class="tool-pill reveal"><span>✅</span>Trello</div>
+    <div class="tool-pill reveal"><span>⚡</span>Linear</div>
+    <div class="tool-pill reveal"><span>💻</span>GitHub</div>
+    <div class="tool-pill reveal"><span>🎨</span>Figma</div>
+    <div class="tool-pill reveal"><span>🖼️</span>Canva</div>
+    <div class="tool-pill reveal"><span>🗺️</span>FigJam</div>
+    <div class="tool-pill reveal"><span>📐</span>Whimsical</div>
+  </div>
+</section>
+
+<!-- ══ EDUCATION ══ -->
+<section id="education">
+  <div class="section-tag reveal">Background</div>
+  <h2 class="section-title reveal">Education</h2>
+  <p class="section-sub reveal">Academic foundations built at the intersection of business and technology.</p>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-badge">🎓 Postgraduate</div>
+      <div class="edu-degree">MBA — General Management</div>
+      <div class="edu-school">Ajayi Crowther University</div>
+      <div class="edu-year">Oyo, Nigeria · 2024</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-badge">🏛️ Undergraduate</div>
+      <div class="edu-degree">BSc — Estate Management</div>
+      <div class="edu-school">University of Nigeria, Nsukka</div>
+      <div class="edu-year">Enugu, Nigeria · 2015</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ARTICLES ══ -->
+<section id="articles">
+  <div class="section-tag reveal">Writing</div>
+  <h2 class="section-title reveal">Articles & Publications</h2>
+  <p class="section-sub reveal">Sharing product thinking and hard-won lessons from the field.</p>
+  <div class="articles-grid">
+    <a href="https://medium.com" target="_blank" rel="noopener" class="article-card reveal">
+      <div class="article-platform">Medium · Product Management</div>
+      <div class="article-title">Why Products Fail</div>
+      <p style="color:var(--text2);font-size:.86rem">An exploration of the root causes behind product failure — from misaligned strategy to ignoring critical user signals.</p>
+      <span class="article-arrow">↗</span>
+    </a>
+    <a href="https://medium.com" target="_blank" rel="noopener" class="article-card reveal">
+      <div class="article-platform">Medium · Product Management</div>
+      <div class="article-title">Products Development Lifecycle</div>
+      <p style="color:var(--text2);font-size:.86rem">A deep dive into the full product lifecycle — from ideation and discovery through shipping and continuous iteration.</p>
+      <span class="article-arrow">↗</span>
+    </a>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-tag reveal" style="justify-content:center">Contact</div>
+    <h2 class="section-title reveal">Let's Build Something Great</h2>
+    <p class="section-sub reveal" style="margin:0 auto 36px">Open to PM roles across SaaS, AI, and EdTech. I'd love to hear about your product challenges.</p>
+    <a href="mailto:chinaydunkwocha@gmail.com" class="contact-email reveal">chinaydunkwocha@gmail.com</a>
+    <div class="contact-meta reveal">
+      <div class="contact-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 .22h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91A16 16 0 0016 17.91l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        +234 803 483 5355
+      </div>
+      <div class="contact-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Lagos, Nigeria
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">
+    <div class="footer-eagle">
+      <svg width="17" height="17" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 52 C12 34,22 24,34 36" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M94 52 C88 34,78 24,66 36" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <ellipse cx="50" cy="50" rx="32" ry="20" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="12" fill="white" opacity="0.96"/>
+        <circle cx="50" cy="50" r="5.5" fill="#0d1a2e"/>
+        <circle cx="45.5" cy="46" r="2.5" fill="white" opacity="0.75"/>
+      </svg>
+    </div>
+    <span>Nkwocha Chinedu — Product Manager</span>
+  </div>
+  <span>© 2025 · Lagos, Nigeria</span>
+</footer>
+
+<script>
+  // ── Custom cursor ──
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cursor.style.transform=`translate(${mx-5}px,${my-5}px)`;
+  });
+
+  (function animRing(){
+    rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+    ring.style.transform=`translate(${rx-19}px,${ry-19}px)`;
+    requestAnimationFrame(animRing);
+  })();
+
+  document.querySelectorAll('a,button,.comp-card,.tool-pill,.metric-cell,.stat-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+  });
+
+  // ── Nav scroll ──
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60));
+
+  // ── Intersection observer ──
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}
+    });
+  },{threshold:0.1});
+
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    el.style.transitionDelay=`${(i%5)*0.07}s`;
+    io.observe(el);
+  });
+  document.querySelectorAll('.exp-item').forEach(el=>io.observe(el));
+
+  // ── Skill bars ──
+  const skillIO=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.width+'%';skillIO.unobserve(e.target);}});
+  },{threshold:0.3});
+  document.querySelectorAll('.skill-fill').forEach(el=>skillIO.observe(el));
+
+  // ── Active nav ──
+  const sections=document.querySelectorAll('section[id]');
+  const navLinks=document.querySelectorAll('.nav-links a');
+  const navIO=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        navLinks.forEach(a=>{
+          a.style.color='';
+          if(a.getAttribute('href')==='#'+entry.target.id) a.style.color='var(--accent)';
+        });
+      }
+    });
+  },{threshold:0.5});
+  sections.forEach(s=>navIO.observe(s));
+</script>
+</body>
+</html>
